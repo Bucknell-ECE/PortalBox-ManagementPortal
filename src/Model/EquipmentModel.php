@@ -154,7 +154,7 @@ class EquipmentModel extends AbstractModel {
 		$connection = $this->configuration()->readonly_db_connection();
 
 		$sql = <<<EOQ
-		SELECT
+		SELECT DISTINCT
 			e.id, e.name, e.type_id, e.mac_address, e.location_id, e.timeout, e.in_service, iu.equipment_id IS NOT NULL AS in_use, e.service_minutes, e.ip_address
 		FROM
 			equipment AS e

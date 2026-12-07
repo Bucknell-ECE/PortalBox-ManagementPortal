@@ -5,13 +5,13 @@
 <article>
 	<header>
 		<h1>Users</h1>
-		{{#create_user_permission}}
 		<div class="button-group">
 			<label for="search-form-toggle" title="Search"><i class="material-icons">search</i></label>
+			{{#create_user_permission}}
 			<a href="/users/import">Import</a>
 			<a href="/users/add" class="default">Add</a>
+			{{/create_user_permission}}
 		</div>
-		{{/create_user_permission}}
 	</header>
 	{{#search}}<input type="checkbox" id="search-form-toggle" class="checkbox-hack" {{#customized}}checked {{/customized}}/>
 	<form id="user_search_form" onsubmit="return false;">
