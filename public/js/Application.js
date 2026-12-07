@@ -862,6 +862,14 @@ class Application {
 		}).catch(e => this.handleError(e));
 	}
 
+	/**
+	 * Lazily load web components
+	 *
+	 * @param {string} name  the web component's element name
+	 * @param {string} source  the url the web component can be loaded from. We
+	 *      need to be careful with this so we don't end up with malicious code
+	 *      injection hence why this method is private.
+	 */
 	#load_custom_element (name, source) {
 		if (!customElements.get(name)) {
 			const js = document.createElement("script");
