@@ -4,7 +4,6 @@ namespace Portalbox\Model;
 
 use Portalbox\Enumeration\CardType;
 use Portalbox\Exception\DatabaseException;
-use Portalbox\Model\Type\TrainingCard;
 use Portalbox\Model\Type\UserCard;
 use Portalbox\Query\CardQuery;
 use Portalbox\Type\Card;
@@ -51,21 +50,6 @@ class CardModel extends AbstractModel {
 					}
 				}
 
-				if (CardType::TRAINING === $card->type()) {
-					$sql = 'INSERT INTO equipment_type_x_cards (equipment_type_id, card_id) VALUES (:equipment_type_id, :card_id)';
-					$query = $connection->prepare($sql);
-
-					$query->bindValue(':card_id', $card->id());	//BIGINT
-					$query->bindValue(':equipment_type_id', $card->equipment_type_id(), PDO::PARAM_INT);
-
-					if (!$query->execute()) {
-						// cancel transaction
-						$connection->rollBack();
-						return null;
-					}
-				}
-
-
 				$connection->commit();
 				return $card;
 			} else {
@@ -88,7 +72,15 @@ class CardModel extends AbstractModel {
 	 */
 	public function read(int $id): ?Card {
 		$connection = $this->configuration()->readonly_db_connection();
-		$sql = 'SELECT c.id, c.type_id, uxc.user_id, etxc.equipment_type_id FROM cards AS c LEFT JOIN users_x_cards AS uxc ON c.id = uxc.card_id LEFT JOIN equipment_type_x_cards AS etxc ON c.id = etxc.card_id WHERE c.id = :id';
+
+		$sql = <<<EOQ
+		SELECT
+			c.id, c.type_id, uxc.user_id
+		FROM cards AS c
+		LEFT JOIN users_x_cards AS uxc ON c.id = uxc.card_id
+		WHERE c.id = :id
+		EOQ;
+
 		$query = $connection->prepare($sql);
 		$query->bindValue(':id', $id);	//BIGINT
 		if (!$query->execute()) {
@@ -130,19 +122,6 @@ class CardModel extends AbstractModel {
 					}
 				}
 
-				if (CardType::TRAINING === $card->type()) {
-					$sql = 'DELETE FROM equipment_type_x_cards WHERE card_id = :id';
-					$query = $connection->prepare($sql);
-
-					$query->bindValue(':id', $card->id());
-
-					if (!$query->execute()) {
-						// cancel transaction
-						$connection->rollBack();
-						return null;
-					}
-				}
-
 				$sql = 'DELETE FROM cards WHERE id = :id';
 				$query = $connection->prepare($sql);
 				$query->bindValue(':id', $id, PDO::PARAM_INT);
@@ -173,7 +152,12 @@ class CardModel extends AbstractModel {
 	public function search(?CardQuery $query = null): array {
 		$connection = $this->configuration()->readonly_db_connection();
 
-		$sql = 'SELECT c.id, c.type_id, uxc.user_id, etxc.equipment_type_id FROM cards AS c LEFT JOIN users_x_cards AS uxc ON c.id = uxc.card_id LEFT JOIN equipment_type_x_cards AS etxc ON c.id = etxc.card_id';
+		$sql = <<<EOQ
+		SELECT
+			c.id, c.type_id, uxc.user_id
+		FROM cards AS c
+		LEFT JOIN users_x_cards AS uxc ON c.id = uxc.card_id
+		EOQ;
 
 		$where_clause_fragments = [];
 		$parameters = [];
@@ -182,10 +166,6 @@ class CardModel extends AbstractModel {
 			$query = new CardQuery();
 		}
 
-		if (null !== $query->equipment_type_id()) {
-			$where_clause_fragments[] = 'etxc.equipment_type_id = :equipment_type_id';
-			$parameters[':equipment_type_id'] = $query->equipment_type_id();
-		}
 		if (null !== $query->user_id()) {
 			$where_clause_fragments[] = 'uxc.user_id = :user_id';
 			$parameters[':user_id'] = $query->user_id();
@@ -225,14 +205,6 @@ class CardModel extends AbstractModel {
 				return (new ProxyCard())->set_id($data['id']);
 			case CardType::SHUTDOWN:
 				return (new ShutdownCard())->set_id($data['id']);
-			case CardType::TRAINING:
-				if ($this->equipmentTypeModel === null) {
-					$this->equipmentTypeModel = new EquipmentTypeModel($this->configuration());
-				}
-
-				return $card = (new TrainingCard($this->equipmentTypeModel))
-					->set_id($data['id'])
-					->set_equipment_type_id($data['equipment_type_id']);
 			case CardType::USER:
 				if ($this->userModel === null) {
 					$this->userModel = new UserModel($this->configuration());

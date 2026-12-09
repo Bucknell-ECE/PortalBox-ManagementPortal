@@ -14,7 +14,6 @@ use Portalbox\Type\EquipmentType;
 use Portalbox\Type\ProxyCard;
 use Portalbox\Type\Role;
 use Portalbox\Type\ShutdownCard;
-use Portalbox\Type\TrainingCard;
 use Portalbox\Type\UserCard;
 use Portalbox\Type\User;
 
@@ -87,70 +86,6 @@ final class CardTransformerTest extends TestCase {
 		self::assertSame(CardType::SHUTDOWN->name(), $data['card_type']);
 		self::assertArrayHasKey('equipment_type', $data);
 		self::assertNull($data['equipment_type']);
-		self::assertArrayHasKey('user', $data);
-		self::assertNull($data['user']);
-	}
-
-	public function testSerializeTrainingCard() {
-		$training_card_id = 123456789;
-		$id = 42;
-		$name = 'laser scalpel';
-		$requires_training = true;
-		$charge_rate = "2.50";
-		$charge_policy = ChargePolicy::PER_USE;
-		$allow_proxy = true;
-
-		$equipment_type = (new EquipmentType())
-			->set_id($id)
-			->set_name($name)
-			->set_requires_training($requires_training)
-			->set_charge_rate($charge_rate)
-			->set_charge_policy($charge_policy)
-			->set_allow_proxy($allow_proxy);
-
-		$trainingCard = (new TrainingCard())
-			->set_id($training_card_id)
-			->set_equipment_type($equipment_type);
-
-		$data = (new CardTransformer())->serialize($trainingCard);
-		self::assertIsArray($data);
-		self::assertArrayHasKey('id', $data);
-		self::assertSame($training_card_id, $data['id']);
-		self::assertArrayHasKey('card_type_id', $data);
-		self::assertSame(CardType::TRAINING->value, $data['card_type_id']);
-		self::assertArrayHasKey('card_type', $data);
-		self::assertSame(CardType::TRAINING->name(), $data['card_type']);
-		self::assertArrayHasKey('equipment_type_id', $data);
-		self::assertSame($id,$data['equipment_type_id']);
-		self::assertArrayHasKey('equipment_type', $data);
-		self::assertSame($name, $data['equipment_type']);
-		self::assertArrayHasKey('user_id', $data);
-		self::assertEmpty($data['user_id']);
-		self::assertArrayHasKey('user', $data);
-		self::assertEmpty($data['user']);
-
-		$data = (new CardTransformer())->serialize($trainingCard, true);
-		self::assertIsArray($data);
-		self::assertArrayHasKey('id', $data);
-		self::assertSame($training_card_id, $data['id']);
-		self::assertArrayHasKey('card_type_id', $data);
-		self::assertSame(CardType::TRAINING->value, $data['card_type_id']);
-		self::assertArrayHasKey('card_type', $data);
-		self::assertSame(CardType::TRAINING->name(), $data['card_type']);
-		self::assertArrayHasKey('equipment_type', $data);
-		$equipment_type_data = $data['equipment_type'];
-		self::assertIsArray($equipment_type_data);
-		self::assertEquals($id, $equipment_type_data['id']);
-		self::assertArrayHasKey('name', $equipment_type_data);
-		self::assertEquals($name, $equipment_type_data['name']);
-		self::assertArrayHasKey('requires_training', $equipment_type_data);
-		self::assertEquals($requires_training, $equipment_type_data['requires_training']);
-		self::assertArrayHasKey('charge_rate', $equipment_type_data);
-		self::assertEquals($charge_rate, $equipment_type_data['charge_rate']);
-		self::assertArrayHasKey('charge_policy', $equipment_type_data);
-		self::assertEquals($charge_policy->value, $equipment_type_data['charge_policy']);
-		self::assertArrayHasKey('allow_proxy', $equipment_type_data);
-		self::assertEquals($allow_proxy, $equipment_type_data['allow_proxy']);
 		self::assertArrayHasKey('user', $data);
 		self::assertNull($data['user']);
 	}

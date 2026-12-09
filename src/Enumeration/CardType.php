@@ -17,9 +17,6 @@ enum CardType: int {
 	 */
 	case PROXY = 2;
 
-	/** This card type can be used when training a user to use equipment */
-	case TRAINING = 3;
-
 	/** This card type is issued to users so they may activate a Portalbox */
 	case USER = 4;
 
@@ -32,7 +29,6 @@ enum CardType: int {
 		return match($this) {
 			CardType::SHUTDOWN => 'Shutdown Card',
 			CardType::PROXY => 'Proxy Card',
-			CardType::TRAINING => 'Training Card',
 			CardType::USER => 'User Card',
 			default => 'Invalid'
 		};

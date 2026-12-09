@@ -8,7 +8,6 @@ use PHPUnit\Framework\TestCase;
 use Portalbox\Enumeration\CardType;
 use Portalbox\Type\ProxyCard;
 use Portalbox\Type\ShutdownCard;
-use Portalbox\Type\TrainingCard;
 use Portalbox\Type\UserCard;
 
 final class CardTest extends TestCase {
@@ -26,14 +25,6 @@ final class CardTest extends TestCase {
 
 		self::assertEquals($id, $card->id());
 		self::assertEquals(CardType::PROXY, $card->type());
-
-		$card = (new TrainingCard())
-			->set_id($id)
-			->set_equipment_type_id($equipment_type_id);
-
-		self::assertEquals($id, $card->id());
-		self::assertEquals(CardType::TRAINING, $card->type());
-		self::assertEquals($equipment_type_id, $card->equipment_type_id());
 
 		$card = (new UserCard())
 			->set_id($id)

@@ -9,11 +9,6 @@ use Portalbox\Enumeration\CardType;
  */
 class CardQuery {
 	/**
-	 * Find cards for this equipment type
-	 */
-	protected ?int $equipment_type_id = null;
-
-	/**
 	 * Find cards for this user
 	 */
 	protected ?int $user_id = null;
@@ -27,21 +22,6 @@ class CardQuery {
 	 * Find cards of this type
 	 */
 	protected ?CardType $type = null;
-
-	/**
-	 * Get the equipment type id
-	 */
-	public function equipment_type_id(): ?int {
-		return $this->equipment_type_id;
-	}
-
-	/**
-	 * Set the equipment type id
-	 */
-	public function set_equipment_type_id(int $type_id): self {
-		$this->equipment_type_id = $type_id;
-		return $this;
-	}
 
 	/**
 	 * Get the user id

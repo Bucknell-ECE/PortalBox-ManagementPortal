@@ -35,15 +35,6 @@ class CardTransformer implements OutputTransformer {
 					'user' => is_null($data->user()) ? null : $user_transformer->serialize($data->user(), $traverse),
 					'equipment_type' => null
 				];
-			} else if (CardType::TRAINING == $type) {
-				$equipment_type_transformer = new EquipmentTypeTransformer();
-				return [
-					'id' => $data->id(),
-					'card_type_id' => $type->value,
-					'card_type' => $type->name(),
-					'user' => null,
-					'equipment_type' => is_null($data->equipment_type()) ? null : $equipment_type_transformer->serialize($data->equipment_type(), $traverse)
-				];
 			} else {
 				// Proxy and Shutdown cards handled the same
 				return [
@@ -64,17 +55,6 @@ class CardTransformer implements OutputTransformer {
 					'user' => is_null($data->user()) ? '' : $data->user()->name(),
 					'equipment_type_id' => '',
 					'equipment_type' => ''
-				];
-			} else if (CardType::TRAINING == $type) {
-				$equipment_type = $data->equipment_type();
-				return [
-					'id' => $data->id(),
-					'card_type_id' => $type->value,
-					'card_type' => $type->name(),
-					'user_id' => '',
-					'user' => '',
-					'equipment_type_id' => $data->equipment_type_id(),
-					'equipment_type' => is_null($equipment_type) ? '' : $equipment_type->name()
 				];
 			} else {
 				// Proxy and Shutdown cards handled the same
