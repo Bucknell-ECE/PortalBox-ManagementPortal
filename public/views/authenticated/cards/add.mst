@@ -35,11 +35,6 @@
 		<input name="user_id" list="user_id" id="user_id_input">
 		<datalist id="user_id">
 			{{#users}}<option value={{id}}>{{name}}</option>{{/users}}
-		</datalist>		
-		<label for="equipment_type_id" id="equipment_type_id_label">Equipment Type:</label>
-		<select name="equipment_type_id" id="equipment_type_id">
-			<option label="Please Choose"></option>
-			{{#equipment_types}}<option value="{{id}}">{{name}}</option>{{/equipment_types}}
-		</select>
+		</datalist>
 	</form>
 </article>

@@ -388,9 +388,8 @@ class Application {
 			this.route("/cards/add", () => {
 				const p1 = CardType.list();
 				const p2 = User.list();
-				const p3 = EquipmentType.list();
 
-				Promise.all([p1, p2, p3]).then(values => {
+				Promise.all([p1, p2]).then(values => {
 					this.render(
 						'#main',
 						"authenticated/cards/add",
@@ -398,21 +397,17 @@ class Application {
 						() => {
 							let form = document.getElementById("add-card-form");
 							form.addEventListener("submit", (e) => { app.add_card(e); });
-							let equipment_type_selector_label = document.getElementById("equipment_type_id_label");
-							let equipment_type_selector = document.getElementById("equipment_type_id");
-							let user_selector_label = document.getElementById("user_id_label");
-							let user_selector = document.getElementById("user_id");
-							let user_id_input = document.getElementById("user_id_input");
-							equipment_type_selector_label.style.display = "none";
-							equipment_type_selector.style.display = "none";
-							equipment_type_selector.disabled = true;
-							equipment_type_selector.required = false;
+
+							const user_selector_label = document.getElementById("user_id_label");
+							const user_selector = document.getElementById("user_id");
+							const user_id_input = document.getElementById("user_id_input");
 							user_selector_label.style.display = "none";
 							user_selector.style.display = "none";
 							user_id_input.style.display = "none";
 							user_selector.disabled = true;
 							user_selector.required = false;
-							let type_id_selector = document.getElementById("type_id");
+
+							const type_id_selector = document.getElementById("type_id");
 							type_id_selector.addEventListener('change', (event) => {
 								this.card_options_selector(event.target.value);
 							});
@@ -435,7 +430,9 @@ class Application {
 		if(this.user.has_permission(Permission.READ_CARD)) {
 			// User needs MODIFY_CARD to make use of /cards/id for editing
 			this.route("/cards/:id", params => {
-				this.read_card(params.id, this.user.has_permission(Permission.MODIFY_CARD));
+				Card.read(params.id).then(card => {
+					this.render("#main", "authenticated/cards/view", {card});
+				}).catch(e => this.handleError(e));
 			});
 		}
 
@@ -1108,12 +1105,6 @@ class Application {
 		Card.create(data).then((card) => {
 			this.navigate("/cards/" + card.id);
 			// notify user of success
-		}).catch(e => this.handleError(e));
-	}
-
-	read_card(id) {
-		Card.read(id).then(card => {
-			this.render("#main", "authenticated/cards/view", {card});
 		}).catch(e => this.handleError(e));
 	}
 
@@ -1962,63 +1953,23 @@ class Application {
 	}
 
 	card_options_selector(value) {
-		// Warning hardcoded values! However, we'd need
-		// to make massive changes to the Portal Box
-		// Application to do otherwise
-		let equipment_type_selector_label = document.getElementById("equipment_type_id_label");
-		let equipment_type_selector = document.getElementById("equipment_type_id");
-		let user_selector_label = document.getElementById("user_id_label");
-		let user_selector = document.getElementById("user_id");
-		switch(value) {
-			case "1":	// intentional fallthrough
-			case "2":
-				// hide and disable the equipment type and user selectors
-				equipment_type_selector_label.style.display = "none";
-				equipment_type_selector.style.display = "none";
-				equipment_type_selector.disabled = true;
-				equipment_type_selector.required = false;
-				user_selector_label.style.display = "none";
-				user_selector.style.display = "none";
-				user_id_input.style.display = "none";
-				user_selector.disabled = true;
-				user_selector.required = false;
-				break;
-			case "3": // type training selected
-				// hide and disable the user selector
-				// show and enable the equipment type selector
-				equipment_type_selector_label.style.display = "block";
-				equipment_type_selector.style.display = "block";
-				equipment_type_selector.disabled = false;
-				equipment_type_selector.required = true;
-				user_selector_label.style.display = "none";
-				user_selector.style.display = "none";
-				user_id_input.style.display = "none";
-				user_selector.disabled = true;
-				user_selector.required = false;
-				break;
-			case "4": // user card selected
-				// hide and disable the equipment type selector
-				// show and enable the user selector
-				equipment_type_selector_label.style.display = "none";
-				equipment_type_selector.style.display = "none";
-				equipment_type_selector.disabled = true;
-				equipment_type_selector.required = false;
-				user_selector_label.style.display = "block";
-				user_selector.style.display = "none";
-				user_id_input.style.display = "block";
-				user_selector.disabled = false;
-				user_selector.required = true;
-				break;
-			default:
-				equipment_type_selector_label.style.display = "none";
-				equipment_type_selector.style.display = "none";
-				equipment_type_selector.disabled = true;
-				equipment_type_selector.required = false;
-				user_selector_label.style.display = "none";
-				user_selector.style.display = "none";
-				user_id_input.style.display = "none";
-				user_selector.disabled = true;
-				user_selector.required = false;
+		const user_selector_label = document.getElementById("user_id_label");
+		const user_selector = document.getElementById("user_id");
+		if(value == "4") {
+			// user card selected
+			// show and enable the user selector
+			user_selector_label.style.display = "block";
+			user_selector.style.display = "none";
+			user_id_input.style.display = "block";
+			user_selector.disabled = false;
+			user_selector.required = true;
+		} else {
+			// hide and disable the user selector
+			user_selector_label.style.display = "none";
+			user_selector.style.display = "none";
+			user_id_input.style.display = "none";
+			user_selector.disabled = true;
+			user_selector.required = false;
 		}
 	}
 }
