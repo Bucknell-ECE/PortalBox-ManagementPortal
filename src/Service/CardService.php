@@ -11,14 +11,12 @@ use Portalbox\Exception\AuthenticationException;
 use Portalbox\Exception\AuthorizationException;
 use Portalbox\Exception\NotFoundException;
 use Portalbox\Model\CardModel;
-use Portalbox\Model\EquipmentTypeModel;
 use Portalbox\Model\UserModel;
 use Portalbox\Query\CardQuery;
 use Portalbox\Session;
 use Portalbox\Type\Card;
 use Portalbox\Type\ProxyCard;
 use Portalbox\Type\ShutdownCard;
-use Portalbox\Type\TrainingCard;
 use Portalbox\Type\UserCard;
 
 /**
@@ -33,31 +31,25 @@ class CardService {
 	public const ERROR_CARD_TYPE_IS_INVALID = '\'type_id\' must correspond to a valid card type id';
 	public const ERROR_USER_ID_IS_REQUIRED = '\'user_id\' is a required field when type is set to user card';
 	public const ERROR_USER_ID_IS_INVALID = '\'user_id\' must correspond to a valid user';
-	public const ERROR_EQUIPMENT_TYPE_ID_IS_REQUIRED = '\'equipment_type_id\' is a required field when type is set to training card';
-	public const ERROR_EQUIPMENT_TYPE_ID_IS_INVALID = '\'equipment_type_id\' must correspond to a valid equipment type';
 
 	public const ERROR_UNAUTHENTICATED_READ = 'You must be authenticated to read cards';
 	public const ERROR_UNAUTHORIZED_READ = 'You are not authorized to read the specified card(s)';
 	public const ERROR_CARD_NOT_FOUND = 'We have no record of that card';
-	public const ERROR_EQUIPMENT_TYPE_FILTER_MUST_BE_INT = 'The value of equipment_type_id must be an integer';
 	public const ERROR_ID_FILTER_MUST_BE_INT = 'The value of search must be an integer';
 	public const ERROR_TYPE_FILTER_MUST_BE_INT = 'The value of the type filter must be the integer id of a card type';
 	public const ERROR_USER_FILTER_MUST_BE_INT = 'The value of user_id must be an integer';
 
 	protected Session $session;
 	protected CardModel $cardModel;
-	protected EquipmentTypeModel $equipmentTypeModel;
 	protected UserModel $userModel;
 
 	public function __construct(
 		Session $session,
 		CardModel $cardModel,
-		EquipmentTypeModel $equipmentTypeModel,
 		UserModel $userModel
 	) {
 		$this->session = $session;
 		$this->cardModel = $cardModel;
-		$this->equipmentTypeModel = $equipmentTypeModel;
 		$this->userModel = $userModel;
 	}
 
@@ -94,19 +86,6 @@ class CardService {
 				return (new UserCard())
 					->set_id($id)
 					->set_user_id($userId);
-			case CardType::TRAINING:
-				$typeId = filter_var($data['equipment_type_id'] ?? '', FILTER_VALIDATE_INT);
-				if ($typeId === false) {
-					throw new InvalidArgumentException(self::ERROR_EQUIPMENT_TYPE_ID_IS_REQUIRED);
-				}
-
-				if ($this->equipmentTypeModel->read($typeId) === null) {
-					throw new InvalidArgumentException(self::ERROR_EQUIPMENT_TYPE_ID_IS_INVALID);
-				}
-
-				return (new TrainingCard())
-					->set_id($id)
-					->set_equipment_type_id($typeId);
 			case CardType::PROXY:
 				return (new ProxyCard())->set_id($id);
 			case CardType::SHUTDOWN:
@@ -198,15 +177,6 @@ class CardService {
 		}
 
 		$query = new CardQuery();
-
-		if(isset($filters['equipment_type_id']) && !empty($filters['equipment_type_id'])) {
-			$equipment_type_id = filter_var($filters['equipment_type_id'], FILTER_VALIDATE_INT);
-			if ($equipment_type_id === false) {
-				throw new InvalidArgumentException(self::ERROR_EQUIPMENT_TYPE_FILTER_MUST_BE_INT);
-			}
-
-			$query->set_equipment_type_id($equipment_type_id);
-		}
 
 		if(isset($filters['card']) && !empty($filters['card'])) {
 			$id = filter_var($filters['card'], FILTER_VALIDATE_INT);

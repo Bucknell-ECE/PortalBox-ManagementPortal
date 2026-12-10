@@ -128,7 +128,6 @@ class DependencyContainer {
 				return new CardService(
 					$this->get(Session::class),
 					$this->get(CardModel::class),
-					$this->get(EquipmentTypeModel::class),
 					$this->get(UserModel::class)
 				);
 			case CardTypeService::class:

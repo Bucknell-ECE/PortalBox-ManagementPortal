@@ -13,10 +13,6 @@
 		<dd>{{id}}</dd>
 		<dt>Type:</dt>
 		<dd>{{card_type}}</dd>
-		{{#equipment_type}}
-		<dt id="equipment_type_label">Equipment Type:</dt>
-		<dd id="equipment_type">{{equipment_type.name}}</dd>
-		{{/equipment_type}}
 		{{#user}}
 		<dt id="user_label">User:</dt>
 		<dd id="user">{{user.name}}</dd>

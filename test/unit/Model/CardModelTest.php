@@ -16,7 +16,6 @@ use Portalbox\Type\EquipmentType;
 use Portalbox\Type\ProxyCard;
 use Portalbox\Type\Role;
 use Portalbox\Type\ShutdownCard;
-use Portalbox\Type\TrainingCard;
 use Portalbox\Type\User;
 use Portalbox\Type\UserCard;
 
@@ -148,40 +147,6 @@ final class CardModelTest extends TestCase {
 		self::assertNull($model->read($card_id));
 	}
 
-	public function testCreateReadDelete_TrainingCard(): void {
-		$model = new CardModel(self::$config);
-
-		$card_id = 812347165;
-		$equipment_type_id = self::$equipment_type->id();
-
-		$card = (new TrainingCard())
-			->set_id($card_id)
-			->set_equipment_type_id($equipment_type_id);
-
-		$card = $model->create($card);
-
-		self::assertInstanceOf(TrainingCard::class, $card);
-		self::assertSame($card_id, $card->id());
-		self::assertSame(CardType::TRAINING, $card->type());
-		self::assertSame($equipment_type_id, $card->equipment_type_id());
-
-		$card = $model->read($card_id);
-
-		self::assertInstanceOf(TrainingCard::class, $card);
-		self::assertSame($card_id, $card->id());
-		self::assertSame(CardType::TRAINING, $card->type());
-		self::assertSame($equipment_type_id, $card->equipment_type_id());
-
-		$card = $model->delete($card_id);
-
-		self::assertInstanceOf(TrainingCard::class, $card);
-		self::assertSame($card_id, $card->id());
-		self::assertSame(CardType::TRAINING, $card->type());
-		self::assertSame($equipment_type_id, $card->equipment_type_id());
-
-		self::assertNull($model->read($card_id));
-	}
-
 	public function testCreateReadDelete_UserCard(): void {
 		$model = new CardModel(self::$config);
 
@@ -221,7 +186,6 @@ final class CardModelTest extends TestCase {
 
 		$userCard1Id = 622347165;
 		$userCard2Id = 622347166;
-		$trainingCardId = 812347165;
 		$shutdownCardId = 47165542;
 
 		$model->create(
@@ -237,12 +201,6 @@ final class CardModelTest extends TestCase {
 		);
 
 		$model->create(
-			(new TrainingCard())
-				->set_id($trainingCardId)
-				->set_equipment_type_id(self::$equipment_type->id())
-		);
-
-		$model->create(
 			(new ShutdownCard())
 				->set_id($shutdownCardId)
 		);
@@ -250,14 +208,12 @@ final class CardModelTest extends TestCase {
 		$cards = array_map(fn($card) => $card->id(), $model->search());
 		self::assertContains($userCard1Id, $cards);
 		self::assertContains($userCard2Id, $cards);
-		self::assertContains($trainingCardId, $cards);
 		self::assertContains($shutdownCardId, $cards);
 
 		$query = new CardQuery();
 		$cards = array_map(fn($card) => $card->id(), $model->search($query));
 		self::assertContains($userCard1Id, $cards);
 		self::assertContains($userCard2Id, $cards);
-		self::assertContains($trainingCardId, $cards);
 		self::assertContains($shutdownCardId, $cards);
 
 		$query = (new CardQuery())
@@ -265,15 +221,6 @@ final class CardModelTest extends TestCase {
 		$cards = array_map(fn($card) => $card->id(), $model->search($query));
 		self::assertContains($userCard1Id, $cards);
 		self::assertContains($userCard2Id, $cards);
-		self::assertNotContains($trainingCardId, $cards);
-		self::assertNotContains($shutdownCardId, $cards);
-
-		$query = (new CardQuery())
-			->set_equipment_type_id(self::$equipment_type->id());
-		$cards = array_map(fn($card) => $card->id(), $model->search($query));
-		self::assertNotContains($userCard1Id, $cards);
-		self::assertNotContains($userCard2Id, $cards);
-		self::assertContains($trainingCardId, $cards);
 		self::assertNotContains($shutdownCardId, $cards);
 
 		$query = (new CardQuery())
@@ -281,7 +228,6 @@ final class CardModelTest extends TestCase {
 		$cards = array_map(fn($card) => $card->id(), $model->search($query));
 		self::assertNotContains($userCard1Id, $cards);
 		self::assertContains($userCard2Id, $cards);
-		self::assertNotContains($trainingCardId, $cards);
 		self::assertNotContains($shutdownCardId, $cards);
 
 		$query = (new CardQuery())
@@ -289,12 +235,10 @@ final class CardModelTest extends TestCase {
 		$cards = array_map(fn($card) => $card->id(), $model->search($query));
 		self::assertNotContains($userCard1Id, $cards);
 		self::assertNotContains($userCard2Id, $cards);
-		self::assertNotContains($trainingCardId, $cards);
 		self::assertContains($shutdownCardId, $cards);
 
 		$model->delete($userCard1Id);
 		$model->delete($userCard2Id);
-		$model->delete($trainingCardId);
 		$model->delete($shutdownCardId);
 	}
 }
