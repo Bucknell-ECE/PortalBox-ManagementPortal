@@ -80,9 +80,9 @@ class ResponseHandler {
 			case 'text/csv':
 				header('Content-Type: text/csv');
 				$out = fopen('php://output', 'w');
-				fputcsv($out, $transformer->get_column_headers());
+				fputcsv($out, $transformer->get_column_headers(), escape: '');
 				foreach ($data as $list_item) {
-					fputcsv($out, array_values($transformer->serialize($list_item)));
+					fputcsv($out, array_values($transformer->serialize($list_item)), escape: '');
 				}
 				fclose($out);
 				break;

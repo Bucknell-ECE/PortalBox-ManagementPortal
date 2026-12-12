@@ -28,11 +28,11 @@ try {
 					case 'text/csv':
 						header('Content-Type: text/csv');
 						$out = fopen('php://output', 'w');
-						fputcsv($out, $transformer->get_column_headers());
+						fputcsv($out, $transformer->get_column_headers(), escape: '');
 						foreach ($report as $list_item) {
 							$row = $transformer->serialize($list_item);
 							$row['badges'] = implode(',', $row['badges']);
-							fputcsv($out, array_values($row));
+							fputcsv($out, array_values($row), escape: '');
 						}
 						fclose($out);
 						break;
