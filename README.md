@@ -91,6 +91,8 @@ vendor/bin/phpunit --testsuite ci
 
 instead.
 
+We are in the process of building a unit test suite for our Javascript code. To use it you will need `mocha`. This can be installed using `yarn` or `npm`. We prefer `yarn` because it has been more reliable and prefer to install it using [brew](https://brew.sh/). With `yarn` installed, simply change into the project directory and run `yarn install`. You can then run tests using `npx mocha`.
+
 ### Integration Testing
 
 The REST API exposed by this project ([API Documentation](documentation/api)) can be tested on your development machine using the webserver built in to the PHP CLI. Assuming you have followed steps 1 through 4 under Installation, you can in theory open a command shell and issue:
