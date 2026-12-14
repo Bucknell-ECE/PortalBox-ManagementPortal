@@ -12,6 +12,11 @@ In some shell commands you may need to provide values left up to you. These valu
 
 This project is licensed under the Apache 2.0 License - see the [LICENSE](LICENSE) for details
 
+## Dependencies
+
+A MySQL or compatible (MariaDB) database
+A database user with CALL, CREATE, DROP, INSERT, SELECT privileges
+
 ## Supported Server Environments
 
 Makerportal requires PHP version 8.2+ and is known to work with:
@@ -41,23 +46,30 @@ Occasionally, it may be necessary to provide a helper function for PHP. We suppo
 
 ## Installation
 
-If you have not already setup the database shared by the components of the portalbox ecosystem start with that first.
-
-[Portalbox Database](https://github.com/Bucknell-ECE/PortalBox-database)
-
-Assuming you have setup the database shared by the PortalBox Ecosystem already:
-
 1) Clone this repository somewhere convenient. This will henceforth be referred to as `${PROJECT_DIRECTORY}`.
-2) Install the dependencies
+2) Load the provided database schema into the database
+	```sh
+	cd ${PATH_TO_PROJECT}
+	mysql -h ${YOUR_MYSQL_SERVER_HOSTNAME} -u ${YOUR_MYSQL_USERNAME} -p ${YOUR_MYSQL_DATABASE_NAME} < database/schema.sql
+	```
+
+	Enter your database password when prompted and your database should be created in a few moments. You will need to add at least an administrative user to get started with the Management Portal.
+
+	```mysql
+	INSERT INTO users(name, email, role_id, is_active) VALUES(${YOUR_NAME}, ${YOUR_EMAIL_ADDRESS}, 3, true);
+	```
+
+	See also [Database Documentation](documentation/database.md)
+3) Install the dependencies
 	Using yarn (https://yarnpkg.com):
 
 	```sh
 	cd ${PROJECT_DIRECTORY}
 	yarn install-all
 	```
-3) Copy `config/example-config.ini` to `config/config.ini` and edit the config.ini file filling in your database connection settings and Google OAuth Client ID.
-4) Copy `public/styles/example-palette.css` to `public/styles/palette.css`; [Optional] Customize the site by editing palette.css
-5) Either point your web server's DOCUMENT_ROOT to the public folder [OR] copy everything including hidden files e.g. .htaccess to the place your server considers to be DOCUMENT_ROOT
+4) Copy `config/example-config.ini` to `config/config.ini` and edit the config.ini file filling in your database connection settings and Google OAuth Client ID.
+5) Copy `public/styles/example-palette.css` to `public/styles/palette.css`; [Optional] Customize the site by editing palette.css
+6) Either point your web server's DOCUMENT_ROOT to the public folder [OR] copy everything including hidden files e.g. .htaccess to the place your server considers to be DOCUMENT_ROOT
 
 ## Testing
 
