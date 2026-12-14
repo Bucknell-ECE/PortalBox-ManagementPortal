@@ -9,7 +9,7 @@ In some shell commands you may need to provide values left up to you. These valu
 - A MySQL or compatible (MariaDB) database
 - A database user with CREATE, DROP, INSERT, SELECT privileges (See Note)
 
-[Note] Some hosting setups will only provide a single database user account with ALL permissions on a single schema. This is sufficient. However some providers restrict the CALL privilege. If you are in this situation you can still use your hosting but you will need to be using ESP based Portalboxes (Rev 6) as they no longer use the deprecated interface dependant upon the CALL privilege.
+[Note] Some hosting setups will only provide a single database user account with ALL permissions on a single schema. This is sufficient. However some providers restrict the CALL privilege. If you are in this situation you can still use your hosting but you will need to be using ESP32 based Portalboxes (Rev 5) as they no longer use the deprecated interface dependant upon the CALL privilege.
 
 ## Installing
 
