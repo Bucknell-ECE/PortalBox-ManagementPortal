@@ -399,12 +399,12 @@ export function list() { return Promise.resolve(Object.values(permissions)); };
  *
  * @param {int} permission - the unique id of the permission
  * @return {String} - human readable text describing the permission
- * @throws {String} when permission is not the unique id of a permission
+ * @throws {Error} when permission is not the unique id of a permission
  */
 export function name_for_permission(permission) {
 	if(permission in permissions) {
 		return permissions[permission].name;
 	} else {
-		throw "Invalid Permission";
+		throw new Error("Invalid Permission");
 	}
 };

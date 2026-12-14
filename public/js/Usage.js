@@ -9,7 +9,7 @@ export class Usage {
 	 *
 	 * @return {Array<Object>} a list of usage metrics
 	 * @throws {SessionTimeOutError} if the user session has expired
-	 * @throws {String} if any other error occurs
+	 * @throws {Error} if any other error occurs
 	 */
 	static async listAllUsage() {
 		const response = await fetch("/api/v2/location-usage.php");
@@ -19,7 +19,10 @@ export class Usage {
 				throw new SessionTimeOutError();
 			}
 
-			throw "API was unable to assemble usage statistics";
+			throw new Error(
+				"API was unable to assemble usage statistics",
+				{ cause: await response.text() }
+			);
 		}
 
 		const data = await response.json();
@@ -33,7 +36,7 @@ export class Usage {
 	 * @param {Number|String} id  the unique id of the Location
 	 * @return {Array<Object>} a list of usage metrics
 	 * @throws {SessionTimeOutError} if the user session has expired
-	 * @throws {String} if any other error occurs
+	 * @throws {Error} if any other error occurs
 	 */
 	static async listLocationUsage(id) {
 		const response = await fetch(
@@ -46,7 +49,10 @@ export class Usage {
 				throw new SessionTimeOutError();
 			}
 
-			throw "API was unable to find location: " + id + " usage";
+			throw new Error(
+				"API was unable to find location: " + id + " usage",
+				{ cause: await response.text() }
+			);
 		}
 
 		const data = await response.json();
@@ -60,7 +66,7 @@ export class Usage {
 	 * @param {Number|String} id  the unique id of the Equipment
 	 * @return {Array<Object>} a list of usage metrics
 	 * @throws {SessionTimeOutError} if the user session has expired
-	 * @throws {String} if any other error occurs
+	 * @throws {Error} if any other error occurs
 	 */
 	static async listEquipmentUsage(id) {
 		const response = await fetch(
@@ -73,7 +79,10 @@ export class Usage {
 				throw new SessionTimeOutError();
 			}
 
-			throw "API was unable to find equipment: " + id + " usage";
+			throw new Error(
+				"API was unable to find equipment: " + id + " usage",
+				{ cause: await response.text() }
+			);
 		}
 
 		const data = await response.json();

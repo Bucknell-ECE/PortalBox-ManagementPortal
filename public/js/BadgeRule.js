@@ -7,9 +7,9 @@ export class BadgeRule {
 	/**
 	 * Get a list of badge rules
 	 *
-	 * @return Array<BadgeRule> a list of badge rules
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @return {BadgeRule[]} a list of badge rules
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async list() {
 		const response = await fetch("/api/v2/badge-rules.php", { "credentials": "same-origin" });
@@ -22,7 +22,10 @@ export class BadgeRule {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to list badge rules";
+		throw new Error(
+			"API was unable to list badge rules",
+			{ cause: await response.text() }
+		);
 	}
 
 	static async listBadgeImages() {
@@ -36,16 +39,19 @@ export class BadgeRule {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to list allowed badge images";
+		throw new Error(
+			"API was unable to list allowed badge images",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Get a badge rule by id
 	 *
-	 * @param int id the unique id of the BadgeRule to retrieve
-	 * @return BadgeRule specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the BadgeRule to retrieve
+	 * @return {BadgeRule} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async read(id) {
 		const response = await fetch("/api/v2/badge-rules.php?id=" + id, { "credentials": "same-origin" });
@@ -58,15 +64,18 @@ export class BadgeRule {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to find badge rule: " + id;
+		throw new Error(
+			"API was unable to find badge rule: " + id,
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Add a badge rule to those tracked by API
 	 *
-	 * @return BadgeRule as tracked by API
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @return {BadgeRule} as tracked by API
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async create(data) {
 		const response = await fetch("/api/v2/badge-rules.php", {
@@ -86,16 +95,19 @@ export class BadgeRule {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save new badge rule";
+		throw new Error(
+			"API was unable to save new badge rule",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Modify the badge rule specified by id
 	 *
-	 * @param int id the unique id of the BadgeRule to modify
-	 * @return BadgeRule as tracked by API
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the BadgeRule to modify
+	 * @return {BadgeRule} as tracked by API
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async modify(id, data) {
 		const response = await fetch("/api/v2/badge-rules.php?id=" + id, {
@@ -115,15 +127,18 @@ export class BadgeRule {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save badge rule";
+		throw new Error(
+			"API was unable to save badge rule",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Delete the badge rule specified by id
 	 *
-	 * @param int id the unique id of the BadgeRule to delete
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the BadgeRule to delete
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async delete(id) {
 		const response = await fetch("/api/v2/badge-rules.php?id=" + id, {
@@ -139,6 +154,9 @@ export class BadgeRule {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to delete badge rule";
+		throw new Error(
+			"API was unable to delete badge rule",
+			{ cause: await response.text() }
+		);
 	}
 }

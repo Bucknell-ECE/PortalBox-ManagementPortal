@@ -8,7 +8,7 @@ export class LoggedEvent {
 	 * Get a list of log messages
 	 *
 	 * @param {String} query - a url query string of search parameters
-	 * @return {Array<LoggedEvent>} - a list of log messages
+	 * @return {LoggedEvent} - a list of log messages
 	 * @throws {SessionTimeOutError} - if the user session has expired
 	 * @throws {String} - if any other error occurs
 	 */
@@ -23,6 +23,9 @@ export class LoggedEvent {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to retrieve specified log segment";
+		throw new Error(
+			"API was unable to retrieve specified log segment",
+			{ cause: await response.text() }
+		);
 	}
 }

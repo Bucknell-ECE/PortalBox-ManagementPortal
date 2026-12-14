@@ -241,7 +241,13 @@ class Application {
 			this.render("#main", "session_time_out");
 			this.render("#page-menu", "unauthenticated/menu");
 		} else {
-			this.render("#main", "error", {"error": error});
+			this.render(
+				"#main",
+				"error",
+				{
+					error,
+				}
+			);
 		}
 	}
 
@@ -1525,25 +1531,32 @@ class Application {
 	 *
 	 * @param {string} url  the url from which to download the data
 	 * @param {string} suggestedFileName  the file name to suggest to the user
+	 * @throws {SessionTimeOutError} - if the user session has expired
+	 * @throws {Error} - if any other error occurs
 	 */
-	save(url, suggestedFileName) {
-		fetch(url, {
+	async save(url, suggestedFileName) {
+		const response = await fetch(url, {
 			credentials: "include",
 			headers: {
 				"Accept": "text/csv"
 			}
-		}).then(response => {
-			if(response.ok) {
-				return response.text();
-			} else if(403 == response.status) {
-				throw new SessionTimeOutError();
-			}
+		});
 
-			throw "We were unable to download the requested data from the API";
-		}).then(data => {
-			let blob = new Blob([data], {type: "text/csv;charset=utf-8"});
-			saveAs(blob, suggestedFileName); // provided by Eli Grey's FileSaver.js
-		}).catch(e => this.handleError(e));
+		if(403 == response.status) {
+			throw new SessionTimeOutError();
+		}
+
+		if(!response.ok) {
+			throw new Error(
+				"We were unable to download the requested data from the API",
+				{ cause: await response.text() }
+			);
+		}
+
+		const data = await response.text();
+
+		let blob = new Blob([data], {type: "text/csv;charset=utf-8"});
+		saveAs(blob, suggestedFileName); // provided by Eli Grey's FileSaver.js
 	}
 
 	/**

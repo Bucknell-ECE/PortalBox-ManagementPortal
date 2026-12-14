@@ -7,10 +7,10 @@ export class Equipment {
 	/**
 	 * Get a list of equipment matching a query
 	 *
-	 * @param String query a url query string of search parameters
-	 * @return Array<Equipment> a list of equipment that match the query
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {String} query a url query string of search parameters
+	 * @return {Equipment[]} a list of equipment that match the query
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async list(query = '') {
 		const response = await fetch("/api/v2/equipment.php?" + query, { "credentials": "same-origin" });
@@ -23,16 +23,19 @@ export class Equipment {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to list equipment";
+		throw new Error(
+			"API was unable to list equipment",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Get an equipment by id
 	 *
-	 * @param int id the unique id of the Equipment to retrieve
-	 * @return Equipment specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the Equipment to retrieve
+	 * @return {Equipment} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async read(id) {
 		let response = await fetch("/api/v2/equipment.php?id=" + id, { "credentials": "same-origin" });
@@ -42,7 +45,10 @@ export class Equipment {
 				throw new SessionTimeOutError();
 			}
 
-			throw "API was unable to find equipment: " + id;
+			throw new Error(
+				"API was unable to find equipment: " + id,
+				{ cause: await response.text() }
+			);
 		}
 
 		return await response.json();
@@ -51,9 +57,9 @@ export class Equipment {
 	/**
 	 * Add equipment to those tracked by API
 	 *
-	 * @return Equipment as tracked by API
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @return {Equipment} as tracked by API
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async create(data) {
 		const response = await fetch("/api/v2/equipment.php", {
@@ -73,16 +79,19 @@ export class Equipment {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save new equipment";
+		throw new Error(
+			"API was unable to save new equipment",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Modify the equipment specified by id
 	 *
-	 * @param int id the unique id of the Equipment to modify
-	 * @return Equipment specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the Equipment to modify
+	 * @return {Equipment} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async modify(id, data) {
 		const response = await fetch("/api/v2/equipment.php?id=" + id, {
@@ -102,6 +111,9 @@ export class Equipment {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save equipment";
+		throw new Error(
+			"API was unable to save equipment",
+			{ cause: await response.text() }
+		);
 	}
 }
