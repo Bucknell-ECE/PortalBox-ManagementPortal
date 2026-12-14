@@ -4,11 +4,7 @@ namespace Portalbox\Model;
 
 use Portalbox\Exception\DatabaseException;
 use Portalbox\Enumeration\ChargePolicy;
-use Portalbox\Model\EquipmentModel;
-use Portalbox\Model\UserModel;
 use Portalbox\Query\ChargeQuery;
-use Portalbox\Query\EquipmentQuery;
-use Portalbox\Query\UserQuery;
 use Portalbox\Type\Charge;
 use PDO;
 

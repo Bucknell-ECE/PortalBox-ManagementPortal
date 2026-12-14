@@ -49,7 +49,7 @@ final class UserModelTest extends TestCase {
 		parent::tearDownAfterClass();
 	}
 
-	public function testModel(): void {
+	public function test_create_read_update_delete(): void {
 		$model = new UserModel(self::$config);
 
 		$role_id = 3;	// default id of system defined admin role
@@ -64,38 +64,38 @@ final class UserModelTest extends TestCase {
 		$authorizations = [self::$type->id()];
 		$num_authorizations = count($authorizations);
 
-		$user = (new User())
-			->set_name($name)
-			->set_email($email)
-			->set_comment($comment)
-			->set_is_active($active)
-			->set_role($role)
-			->set_authorizations($authorizations);
+		$user = $model->create(
+			(new User())
+				->set_name($name)
+				->set_email($email)
+				->set_comment($comment)
+				->set_is_active($active)
+				->set_role($role)
+				->set_authorizations($authorizations)
+		);
 
-		$user_as_created = $model->create($user);
-
-		$user_id = $user_as_created->id();
+		$user_id = $user->id();
 		self::assertIsInt($user_id);
-		self::assertEquals($name, $user_as_created->name());
-		self::assertEquals($email, $user_as_created->email());
-		self::assertEquals($comment, $user_as_created->comment());
-		self::assertEquals($active, $user_as_created->is_active());
-		self::assertNull($user_as_created->pin());
-		self::assertEquals($role_id, $user_as_created->role()->id());
+		self::assertEquals($name, $user->name());
+		self::assertEquals($email, $user->email());
+		self::assertEquals($comment, $user->comment());
+		self::assertEquals($active, $user->is_active());
+		self::assertNull($user->pin());
+		self::assertEquals($role_id, $user->role()->id());
 		self::assertIsIterable($user->authorizations());
 		self::assertCount($num_authorizations, $user->authorizations());
 		self::assertContains(self::$type->id(), $user->authorizations());
 
-		$user_as_found = $model->read($user_id);
+		$user = $model->read($user_id);
 
-		self::assertNotNull($user_as_found);
-		self::assertEquals($user_id, $user_as_found->id());
-		self::assertEquals($name, $user_as_found->name());
-		self::assertEquals($email, $user_as_found->email());
-		self::assertEquals($comment, $user_as_found->comment());
-		self::assertEquals($active, $user_as_found->is_active());
-		self::assertNull($user_as_found->pin());
-		self::assertEquals($role_id, $user_as_found->role()->id());
+		self::assertNotNull($user);
+		self::assertEquals($user_id, $user->id());
+		self::assertEquals($name, $user->name());
+		self::assertEquals($email, $user->email());
+		self::assertEquals($comment, $user->comment());
+		self::assertEquals($active, $user->is_active());
+		self::assertNull($user->pin());
+		self::assertEquals($role_id, $user->role()->id());
 		self::assertIsIterable($user->authorizations());
 		self::assertCount($num_authorizations, $user->authorizations());
 		self::assertContains(self::$type->id(), $user->authorizations());
@@ -106,53 +106,179 @@ final class UserModelTest extends TestCase {
 		$active = true;
 		$pin = '2345';
 
-		$user_as_found
-			->set_name($name)
-			->set_email($email)
-			->set_comment($comment)
-			->set_is_active($active)
-			->set_pin($pin);
+		$user = $model->update(
+			$user
+				->set_name($name)
+				->set_email($email)
+				->set_comment($comment)
+				->set_is_active($active)
+				->set_pin($pin)
+		);
 
-		$user_as_modified = $model->update($user_as_found);
+		self::assertNotNull($user);
+		self::assertEquals($user_id, $user->id());
+		self::assertEquals($name, $user->name());
+		self::assertEquals($email, $user->email());
+		self::assertEquals($comment, $user->comment());
+		self::assertEquals($active, $user->is_active());
+		self::assertEquals($pin, $user->pin());
+		self::assertEquals($role_id, $user->role()->id());
 
-		self::assertNotNull($user_as_modified);
-		self::assertEquals($user_id, $user_as_modified->id());
-		self::assertEquals($name, $user_as_modified->name());
-		self::assertEquals($email, $user_as_modified->email());
-		self::assertEquals($comment, $user_as_modified->comment());
-		self::assertEquals($active, $user_as_modified->is_active());
-		self::assertEquals($pin, $user_as_modified->pin());
-		self::assertEquals($role_id, $user_as_modified->role()->id());
+		$user = $model->read($user_id);
 
-		$query = (new UserQuery())->set_email($email);
-		$users_as_found = $model->search($query);
-		self::assertNotNull($users_as_found);
-		self::assertIsIterable($users_as_found);
-		self::assertCount(1, $users_as_found);
-		self::assertEquals($user_id, $users_as_found[0]->id());
-		self::assertEquals($name, $users_as_found[0]->name());
-		self::assertEquals($comment, $users_as_found[0]->comment());
-		self::assertEquals($active, $users_as_found[0]->is_active());
-		self::assertEquals($pin, $users_as_found[0]->pin());
-		self::assertEquals($role_id, $users_as_found[0]->role()->id());
+		self::assertNotNull($user);
+		self::assertEquals($user_id, $user->id());
+		self::assertEquals($name, $user->name());
+		self::assertEquals($email, $user->email());
+		self::assertEquals($comment, $user->comment());
+		self::assertEquals($active, $user->is_active());
+		self::assertEquals($pin, $user->pin());
+		self::assertEquals($role_id, $user->role()->id());
 		self::assertIsIterable($user->authorizations());
 		self::assertCount($num_authorizations, $user->authorizations());
 		self::assertContains(self::$type->id(), $user->authorizations());
 
-		$user_as_deleted = $model->delete($user_id);
+		$user = $model->delete($user_id);
 
-		self::assertNotNull($user_as_deleted);
-		self::assertEquals($user_id, $user_as_deleted->id());
-		self::assertEquals($name, $user_as_deleted->name());
-		self::assertEquals($email, $user_as_deleted->email());
-		self::assertEquals($comment, $user_as_deleted->comment());
-		self::assertEquals($active, $user_as_deleted->is_active());
-		self::assertEquals($pin, $user_as_deleted->pin());
-		self::assertEquals($role_id, $user_as_deleted->role()->id());
+		self::assertNotNull($user);
+		self::assertEquals($user_id, $user->id());
+		self::assertEquals($name, $user->name());
+		self::assertEquals($email, $user->email());
+		self::assertEquals($comment, $user->comment());
+		self::assertEquals($active, $user->is_active());
+		self::assertEquals($pin, $user->pin());
+		self::assertEquals($role_id, $user->role()->id());
 		self::assertIsIterable($user->authorizations());
 		self::assertCount($num_authorizations, $user->authorizations());
 		self::assertContains(self::$type->id(), $user->authorizations());
 
 		self::assertNull($model->read($user_id));
+	}
+
+	public function test_search(): void {
+		$model = new UserModel(self::$config);
+
+		$role_id = 3;	// default id of system defined admin role
+
+		$role = (new Role())
+			->set_id($role_id);
+
+		$name1 = 'Tom Egan';
+		$email1 = 'tom@ficticious.tld';
+		$comment1 = 'Test Monkey';
+
+		$name2 = 'Matt Lamparter';
+		$email2 = 'matt@ficticious.tld';
+		$comment2 = 'Test Hominid';
+
+		$name3 = 'Alan  Cheville';
+		$email3 = 'alan@ficticious.tld';
+		$comment3 = 'Test Sponsor';
+
+		$name4 = 'Alan Turing';
+		$email4 = 'alan@ficticious.uk';
+		$comment4 = 'Test Sponsor';
+
+		$user_id_1 = $model->create(
+			(new User())
+				->set_name($name1)
+				->set_email($email1)
+				->set_comment($comment1)
+				->set_is_active(false)
+				->set_role($role)
+				->set_authorizations([])
+		)->id();
+
+		$user_id_2 = $model->create(
+			(new User())
+				->set_name($name2)
+				->set_email($email2)
+				->set_comment($comment2)
+				->set_is_active(true)
+				->set_role($role)
+				->set_authorizations([])
+		)->id();
+
+		$user_id_3 = $model->create(
+			(new User())
+				->set_name($name3)
+				->set_email($email3)
+				->set_comment($comment3)
+				->set_is_active(true)
+				->set_role($role)
+				->set_authorizations([])
+		)->id();
+
+		$user_id_4 = $model->create(
+			(new User())
+				->set_name($name4)
+				->set_email($email4)
+				->set_comment($comment4)
+				->set_is_active(true)
+				->set_role($role)
+				->set_authorizations([])
+		)->id();
+
+		// check that we can read all users
+		$users = $model->search();
+
+		self::assertIsIterable($users);
+		self::assertNotEmpty($users);
+		self::assertContainsOnly(User::class, $users);
+
+		$ids = array_map(
+			fn (User $user) => $user->id(),
+			$users
+		);
+
+		self::assertContains($user_id_1, $ids);
+		self::assertContains($user_id_2, $ids);
+		self::assertContains($user_id_3, $ids);
+		self::assertContains($user_id_4, $ids);
+
+		// check that we can filter users by name
+		$query = (new UserQuery())
+			->set_name('Alan');
+		$ids = array_map(
+			fn (User $user) => $user->id(),
+			$model->search($query)
+		);
+
+		self::assertNotContains($user_id_1, $ids);
+		self::assertNotContains($user_id_2, $ids);
+		self::assertContains($user_id_3, $ids);
+		self::assertContains($user_id_4, $ids);
+
+		// check that spaces in the middle of a name are ignored
+		$query = (new UserQuery())
+			->set_name('Alan Cheville');
+		$ids = array_map(
+			fn (User $user) => $user->id(),
+			$model->search($query)
+		);
+
+		self::assertNotContains($user_id_1, $ids);
+		self::assertNotContains($user_id_2, $ids);
+		self::assertContains($user_id_3, $ids);
+		self::assertNotContains($user_id_4, $ids);
+
+		// check that we can filter users by email address
+		$query = (new UserQuery())
+			->set_email($email2);
+		$ids = array_map(
+			fn (User $user) => $user->id(),
+			$model->search($query)
+		);
+
+		self::assertNotContains($user_id_1, $ids);
+		self::assertContains($user_id_2, $ids);
+		self::assertNotContains($user_id_3, $ids);
+		self::assertNotContains($user_id_4, $ids);
+
+		// cleanup
+		$model->delete($user_id_1);
+		$model->delete($user_id_2);
+		$model->delete($user_id_3);
+		$model->delete($user_id_4);
 	}
 }
