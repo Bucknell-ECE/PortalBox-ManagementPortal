@@ -36,7 +36,7 @@ class ResponseHandler {
 
 		if (null === $data) {
 			throw new InvalidArgumentException('Unable to transform NULL value into response data');
-		} else if (is_array($data)) {
+		} else if (is_iterable($data)) {
 			self::render_list_response($transformer, $data);
 		} else {
 			self::render_object_response($transformer, $data);
@@ -72,9 +72,9 @@ class ResponseHandler {
 	 * Decide on the encoding for the response and render the data into
 	 * the response accordingly
 	 *
-	 * @param array $data - the list of objects to render into the response
+	 * @param iterable $data - the list of objects to render into the response
 	 */
-	private static function render_list_response(OutputTransformer $transformer, $data): void {
+	private static function render_list_response(OutputTransformer $transformer, iterable $data): void {
 		// check request for desired encoding
 		switch ($_SERVER['HTTP_ACCEPT'] ?? 'application/json') {
 			case 'text/csv':
@@ -88,19 +88,23 @@ class ResponseHandler {
 				break;
 			case 'application/json':
 			default:
-				$transformed = [];
-				foreach ($data as $list_item) {
-					$transformed[] = $transformer->serialize($list_item);
-				}
-				$encoded = json_encode($transformed);
+				$is_first_element = true;
 
-				if (false !== $encoded) {
-					header('Content-Type: application/json');
-					echo $encoded;
-				} else {
-					http_response_code(500);
-					die(json_last_error_msg());
+				header('Content-Type: application/json');
+
+				// not a fan of writing json literals but it does allow us
+				// to stream items
+				echo '[';
+				foreach ($data as $list_item) {
+					if (!$is_first_element ) {
+						echo ',';
+					} else {
+						$is_first_element = false;
+					}
+					echo json_encode($transformer->serialize($list_item));
+					
 				}
+				echo ']';
 		}
 	}
 

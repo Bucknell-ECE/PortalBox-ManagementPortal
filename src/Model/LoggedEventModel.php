@@ -87,7 +87,7 @@ class LoggedEventModel extends AbstractModel {
 	 * @throws DatabaseException - when the database can not be queried
 	 * @return LoggedEvent[] - a list of logged events
 	 */
-	public function search(?LoggedEventQuery $query = null): array {
+	public function search(?LoggedEventQuery $query = null): iterable {
 		$connection = $this->configuration()->readonly_db_connection();
 		$sql = <<<EOQ
 		SELECT
@@ -158,10 +158,9 @@ class LoggedEventModel extends AbstractModel {
 			throw new DatabaseException($statement->errorInfo()[2]);
 		}
 
-		return array_map(
-			fn (array $data) => $this->buildLoggedEventFromArray($data),
-			$statement->fetchAll(PDO::FETCH_ASSOC)
-		);
+		foreach ($statement as $data) {
+			yield $this->buildLoggedEventFromArray($data);
+		}
 	}
 
 	/**

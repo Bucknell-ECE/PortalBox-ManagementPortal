@@ -151,7 +151,7 @@ class LoggedEventService {
 	 *
 	 * @param array<string, string>  filters that all log entries in the result
 	 *      set must meet
-	 * @return LoggedEvent[]  the log entries passing the filters
+	 * @return iterable<LoggedEvent>  the log entries passing the filters
 	 * @throws AuthenticationException  if no user is authenticated
 	 * @throws AuthorizationException  if the authenticated user may not read
 	 *      the log
@@ -161,7 +161,7 @@ class LoggedEventService {
 	 * @throws Exception (PHP <= 8.2) or DateMalformedStringException (PHP > 8.2)
 	 *      if the before or after filters can not be understood as dates
 	 */
-	public function readAll(array $filters): array {
+	public function readAll(array $filters): iterable {
 		$authenticatedUser = $this->session->get_authenticated_user();
 		if ($authenticatedUser === null) {
 			throw new AuthenticationException(self::ERROR_UNAUTHENTICATED_READ);
