@@ -40,18 +40,25 @@ export class User {
 	/**
 	 * Get a list of users matching a query
 	 *
-	 * @param String query a url query string of search parameters
-	 * @return Array<User> a list of users that match the query
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {String} query a url query string of search parameters
+	 * @return {User} a list of users that match the query
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async authenticate(id_token = '') {
-		const response = await fetch("/api/login.php", { "credentials": "same-origin", headers: { "Authorization": "Bearer " + id_token } });
+		const response = await fetch(
+			"/api/login.php",
+			{
+				"credentials": "same-origin",
+				headers: { "Authorization": "Bearer " + id_token }
+			}
+		);
 
 		if(!response.ok) {
-			const text = await response.text();
-
-			throw response.statusText + ": " + text;
+			throw new Error(
+				"We could not verify your identity",
+				{ cause: await response.text() }
+			);
 		}
 
 		const data = await response.json();
@@ -70,10 +77,10 @@ export class User {
 	/**
 	 * Get a list of users matching a query
 	 *
-	 * @param String query a url query string of search parameters
-	 * @return Array<User> a list of users that match the query
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {String} query a url query string of search parameters
+	 * @return {User[]} a list of users that match the query
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async list(query = '') {
 		const response = await fetch("/api/v2/users.php?" + query, { "credentials": "same-origin" });
@@ -86,16 +93,19 @@ export class User {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to list users";
+		throw new Error(
+			"API was unable to list users",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Get a user by id
 	 *
-	 * @param int id the unique id of the User to retrieve
-	 * @return User specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the User to retrieve
+	 * @return {User} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async read(id) {
 		const response = await fetch("/api/v2/users.php?id=" + id, { "credentials": "same-origin" });
@@ -108,15 +118,18 @@ export class User {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to find user: " + id;
+		throw new Error(
+			"API was unable to find user: " + id,
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Add user to those tracked by API
 	 *
-	 * @return User as tracked by API
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @return {User} as tracked by API
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async create(data) {
 		const response = await fetch("/api/v2/users.php", {
@@ -136,7 +149,10 @@ export class User {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to import users";
+		throw new Error(
+			"API was unable to import users",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
@@ -144,8 +160,8 @@ export class User {
 	 *
 	 * @param {File} file  the csv file of data to import
 	 * @return {string}  the number of users which were added
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async import(file) {
 		const response = await fetch("/api/v2/users.php", {
@@ -165,17 +181,20 @@ export class User {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save new user";
+		throw new Error(
+			"API was unable to save new user",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
-	 * Modify the authorizations (only) of the user specified by id
+	 * Modify the authenticated user's PIN
 	 *
-	 * @param int id the unique id of the User to modify
-	 * @param string pin  the user's desired pin
-	 * @return User specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the User to modify
+	 * @param {string} pin  the user's desired pin
+	 * @return {User} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async changePIN(id, pin) {
 		const response = await fetch("/api/v2/users.php?id=" + id, {
@@ -195,16 +214,19 @@ export class User {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save pin";
+		throw new Error(
+			"API was unable to save pin",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Modify the authorizations (only) of the user specified by id
 	 *
-	 * @param int id the unique id of the User to modify
-	 * @return User specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the User to modify
+	 * @return {User} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async authorize(id, data) {
 		const response = await fetch("/api/v2/users.php?id=" + id, {
@@ -224,16 +246,19 @@ export class User {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save authorizations";
+		throw new Error(
+			"API was unable to save authorizations",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Modify the user specified by id
 	 *
-	 * @param int id the unique id of the User to modify
-	 * @return User specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the User to modify
+	 * @return {User} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async modify(id, data) {
 		const response = await fetch("/api/v2/users.php?id=" + id, {
@@ -253,6 +278,9 @@ export class User {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save user";
+		throw new Error(
+			"API was unable to save user",
+			{ cause: await response.text() }
+		);
 	}
 }

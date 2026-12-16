@@ -7,9 +7,9 @@ export class CardType {
 	/**
 	 * Get a list the card types
 	 *
-	 * @return Array<Card> a list of card types
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @return {CardType[]} a list of card types
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async list() {
 		const response = await fetch("/api/v2/card-types.php", { "credentials": "same-origin" });
@@ -22,6 +22,9 @@ export class CardType {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to list card types";
+		throw new Error(
+			"API was unable to list card types",
+			{ cause: await response.text() }
+		);
 	}
 }

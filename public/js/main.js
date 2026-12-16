@@ -53,7 +53,9 @@ document.addEventListener("DOMContentLoaded", () => {
 			return response.json();
 		}
 
-		throw "Unable to read interface configuration data from API.";
+		throw new Error(
+			"Unable to read interface configuration data from API."
+		);
 	}).then(config => {
 		hello.init(
 			{
