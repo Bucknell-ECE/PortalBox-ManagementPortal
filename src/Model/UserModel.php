@@ -237,13 +237,18 @@ class UserModel extends AbstractModel {
 			if (null !== $query->email()) {
 				$where_clause_fragments[] = 'email = :email';
 				$parameters[':email'] = $query->email();
-			} elseif (null !== $query->name()) {
+			}
+			if (null !== $query->name()) {
+				$fragments = explode(' ', $query->name());
+
 				$where_clause_fragments[] = 'u.name LIKE :name';
-				$parameters[':name'] = '%' . $query->name() . '%';
-			} elseif (null !== $query->comment()) {
+				$parameters[':name'] = '%' . implode('%', $fragments) . '%';
+			}
+			if (null !== $query->comment()) {
 				$where_clause_fragments[] = 'u.comment LIKE :comment';
 				$parameters[':comment'] = '%' . $query->comment() . '%';
-			} elseif (null !== $query->equipment_id()) {
+			}
+			if (null !== $query->equipment_id()) {
 				$sql .= ' INNER JOIN authorizations AS a ON u.id = a.user_id';
 				$where_clause_fragments[] = 'a.equipment_type_id = :equipment_id';
 				$parameters[':equipment_id'] = $query->equipment_id();
