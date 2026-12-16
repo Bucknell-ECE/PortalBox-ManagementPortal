@@ -85,7 +85,7 @@ class LoggedEventModel extends AbstractModel {
 	 *
 	 * @param LoggedEventQuery query - the search query to perform
 	 * @throws DatabaseException - when the database can not be queried
-	 * @return LoggedEvent[] - a list of logged events
+	 * @return iterable<LoggedEvent> - a list of logged events
 	 */
 	public function search(?LoggedEventQuery $query = null): iterable {
 		$connection = $this->configuration()->readonly_db_connection();
