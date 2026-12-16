@@ -7,10 +7,10 @@ export class Location {
 	/**
 	 * Get a list of locations matching a query
 	 *
-	 * @param String query a url query string of search parameters
-	 * @return Array<Location> a list of locations that match the query
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {String} query a url query string of search parameters
+	 * @return {Location[]} a list of locations that match the query
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async list(query = '') {
 		const response = await fetch("/api/v2/locations.php?" + query, { "credentials": "same-origin" });
@@ -23,16 +23,19 @@ export class Location {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to list locations";
+		throw new Error(
+			"API was unable to list locations",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Get a location by id
 	 *
-	 * @param int id the unique id of the Location to retrieve
-	 * @return Location specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the Location to retrieve
+	 * @return {Location} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async read(id) {
 		let response = await fetch("/api/v2/locations.php?id=" + id, { "credentials": "same-origin" });
@@ -42,7 +45,10 @@ export class Location {
 				throw new SessionTimeOutError();
 			}
 
-			throw "API was unable to find location: " + id;
+			throw new Error(
+				"API was unable to find location: " + id,
+				{ cause: await response.text() }
+			);
 		}
 
 		return await response.json();
@@ -51,9 +57,9 @@ export class Location {
 	/**
 	 * Add location to those tracked by API
 	 *
-	 * @return Location as tracked by API
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @return {Location} as tracked by API
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async create(data) {
 		const response = await fetch("/api/v2/locations.php", {
@@ -73,16 +79,19 @@ export class Location {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save new location";
+		throw new Error(
+			"API was unable to save new location",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Modify the location specified by id
 	 *
-	 * @param int id the unique id of the Location to modify
-	 * @return Location specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the Location to modify
+	 * @return {Location} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async modify(id, data) {
 		const response = await fetch("/api/v2/locations.php?id=" + id, {
@@ -102,6 +111,9 @@ export class Location {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save location";
+		throw new Error(
+			"API was unable to save location",
+			{ cause: await response.text() }
+		);
 	}
 }

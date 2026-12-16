@@ -20,7 +20,7 @@ export class ChargePolicy {
 	/**
 	 * Get a list of charge policies
 	 *
-	 * @return Array<ChargePolicy> a list of charge policies
+	 * @return {ChargePolicy[]} a list of charge policies
 	 */
 	static list() {
 		return Promise.resolve([

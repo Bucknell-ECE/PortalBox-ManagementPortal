@@ -10,7 +10,7 @@ export class Role {
 	 * @param {String} query - a url query string of search parameters
 	 * @return {Array<Role>} a list of roles that match the query
 	 * @throws {SessionTimeOutError} if the user session has expired
-	 * @throws {String} if any other error occurs
+	 * @throws {Error} if any other error occurs
 	 */
 	static async list(query = '') {
 		const response = await fetch("/api/v2/roles.php?" + query, { "credentials": "same-origin" });
@@ -23,7 +23,10 @@ export class Role {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to list roles";
+		throw new Error(
+			"API was unable to list roles",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
@@ -32,7 +35,7 @@ export class Role {
 	 * @param {int} id - the unique id of the Role to retrieve
 	 * @return {Role} - the role specified by the id
 	 * @throws {SessionTimeOutError} if the user session has expired
-	 * @throws {String} if any other error occurs
+	 * @throws {Error} if any other error occurs
 	 */
 	static async read(id) {
 		const response = await fetch("/api/v2/roles.php?id=" + id, { "credentials": "same-origin" });
@@ -45,7 +48,10 @@ export class Role {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to find role: " + id;
+		throw new Error(
+			"API was unable to find role: " + id,
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
@@ -54,7 +60,7 @@ export class Role {
 	 * @param {Object} data - a dictionary representation of the Role
 	 * @return {Role} as tracked by API
 	 * @throws {SessionTimeOutError} if the user session has expired
-	 * @throws {String} if any other error occurs
+	 * @throws {Error} if any other error occurs
 	 */
 	static async create(data) {
 		const response = await fetch("/api/v2/roles.php", {
@@ -74,7 +80,10 @@ export class Role {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save new role";
+		throw new Error(
+			"API was unable to save new role",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
@@ -84,7 +93,7 @@ export class Role {
 	 * @param {Object} data - a dictionary representation of the Role
 	 * @return {Role} as tracked by API
 	 * @throws {SessionTimeOutError} if the user session has expired
-	 * @throws {String} if any other error occurs
+	 * @throws {Error} if any other error occurs
 	 */
 	static async modify(id, data) {
 		const response = await fetch("/api/v2/roles.php?id=" + id, {
@@ -104,6 +113,9 @@ export class Role {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save role";
+		throw new Error(
+			"API was unable to save role",
+			{ cause: await response.text() }
+		);
 	}
 }

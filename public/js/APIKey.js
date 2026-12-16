@@ -7,9 +7,9 @@ export class APIKey {
 	/**
 	 * Get a list of api keys
 	 *
-	 * @return Array<APIKey> a list of api keys
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @return {APIKey[]} a list of api keys
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async list() {
 		const response = await fetch("/api/v2/api-keys.php", { "credentials": "same-origin" });
@@ -22,16 +22,19 @@ export class APIKey {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to list api keys";
+		throw new Error(
+			"API was unable to list api keys",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Get an api key by id
 	 *
-	 * @param int id the unique id of the APIKey to retrieve
-	 * @return APIKey specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the APIKey to retrieve
+	 * @return {APIKey} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async read(id) {
 		const response = await fetch("/api/v2/api-keys.php?id=" + id, { "credentials": "same-origin" });
@@ -44,15 +47,18 @@ export class APIKey {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to find api key: " + id;
+		throw new Error(
+			"API was unable to find api key: " + id,
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Add api key to those tracked by API
 	 *
-	 * @return APIKey as tracked by API
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @return {APIKey} as tracked by API
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async create(data) {
 		const response = await fetch("/api/v2/api-keys.php", {
@@ -72,16 +78,19 @@ export class APIKey {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save new api key";
+		throw new Error(
+			"API was unable to save new api key",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Modify the api key specified by id
 	 *
-	 * @param int id the unique id of the APIKey to modify
-	 * @return APIKey specified by the id
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the APIKey to modify
+	 * @return {APIKey} specified by the id
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async modify(id, data) {
 		const response = await fetch("/api/v2/api-keys.php?id=" + id, {
@@ -101,15 +110,18 @@ export class APIKey {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to save api key";
+		throw new Error(
+			"API was unable to save api key",
+			{ cause: await response.text() }
+		);
 	}
 
 	/**
 	 * Delete the api key specified by id
 	 *
-	 * @param int id the unique id of the APIKey to delete
-	 * @throws SessionTimeOutError if the user session has expired
-	 * @throws String if any other error occurs
+	 * @param {int} id the unique id of the APIKey to delete
+	 * @throws {SessionTimeOutError} if the user session has expired
+	 * @throws {Error} if any other error occurs
 	 */
 	static async delete(id) {
 		const response = await fetch("/api/v2/api-keys.php?id=" + id, {
@@ -125,6 +137,9 @@ export class APIKey {
 			throw new SessionTimeOutError();
 		}
 
-		throw "API was unable to delete API key";
+		throw new Error(
+			"API was unable to delete API key",
+			{ cause: await response.text() }
+		);
 	}
 }
