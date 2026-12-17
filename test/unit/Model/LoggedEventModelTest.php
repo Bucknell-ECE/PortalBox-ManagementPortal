@@ -271,7 +271,10 @@ final class LoggedEventModelTest extends TestCase {
 				->set_time('2025-09-12 10:15:20')
 		)->id();
 
-		$events = array_map(fn($event) => $event->id(), $model->search());
+		$events = array_map(
+			fn($event) => $event->id(),
+			iterator_to_array($model->search())
+		);
 		self::assertContains($eventId1, $events);
 		self::assertContains($eventId2, $events);
 		self::assertContains($eventId3, $events);
@@ -279,7 +282,10 @@ final class LoggedEventModelTest extends TestCase {
 		self::assertContains($eventId5, $events);
 
 		$query = new LoggedEventQuery();
-		$events = array_map(fn($event) => $event->id(), $model->search($query));
+		$events = array_map(
+			fn($event) => $event->id(),
+			iterator_to_array($model->search($query))
+		);
 		self::assertContains($eventId1, $events);
 		self::assertContains($eventId2, $events);
 		self::assertContains($eventId3, $events);
@@ -289,7 +295,10 @@ final class LoggedEventModelTest extends TestCase {
 		// check that we can query by event type
 		$query = (new LoggedEventQuery())
 			->set_type(LoggedEventType::UNSUCCESSFUL_AUTHENTICATION);
-		$events = array_map(fn($event) => $event->id(), $model->search($query));
+		$events = array_map(
+			fn($event) => $event->id(),
+			iterator_to_array($model->search($query))
+		);
 		self::assertNotContains($eventId1, $events);
 		self::assertContains($eventId2, $events);
 		self::assertContains($eventId3, $events);
@@ -299,7 +308,10 @@ final class LoggedEventModelTest extends TestCase {
 		// check that we can query by equipment
 		$query = (new LoggedEventQuery())
 			->set_equipment_id($equipment2_id);
-		$events = array_map(fn($event) => $event->id(), $model->search($query));
+		$events = array_map(
+			fn($event) => $event->id(),
+			iterator_to_array($model->search($query))
+		);
 		self::assertContains($eventId1, $events);
 		self::assertNotContains($eventId2, $events);
 		self::assertContains($eventId3, $events);
@@ -309,7 +321,10 @@ final class LoggedEventModelTest extends TestCase {
 		// check that we can filter out events before a date
 		$query = (new LoggedEventQuery())
 			->set_on_or_after(new DateTimeImmutable('2025-09-11'));
-		$events = array_map(fn($event) => $event->id(), $model->search($query));
+		$events = array_map(
+			fn($event) => $event->id(),
+			iterator_to_array($model->search($query))
+		);
 		self::assertNotContains($eventId1, $events);
 		self::assertContains($eventId2, $events);
 		self::assertContains($eventId3, $events);
@@ -319,7 +334,10 @@ final class LoggedEventModelTest extends TestCase {
 		// check that we can filter out events after a date
 		$query = (new LoggedEventQuery())
 			->set_on_or_before(new DateTimeImmutable('2025-09-11 23:59:59'));
-		$events = array_map(fn($event) => $event->id(), $model->search($query));
+		$events = array_map(
+			fn($event) => $event->id(),
+			iterator_to_array($model->search($query))
+		);
 		self::assertContains($eventId1, $events);
 		self::assertContains($eventId2, $events);
 		self::assertContains($eventId3, $events);
