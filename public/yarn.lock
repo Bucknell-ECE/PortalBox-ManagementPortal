@@ -17,6 +17,10 @@ hellojs@^1.18.8:
   resolved "https://registry.yarnpkg.com/hellojs/-/hellojs-1.21.4.tgz#b62d5cb68406dfd2aa0dc06b4e0a380f547ac21b"
   integrity sha512-2TbCJmpIczSYLS8GNVhWJUXISPLUd110xQJwVfhnfX2M5/V+ftxNGIzdpFjyDR3rMoMuN1P60fHlsjdotkKV8A==
 
+"indefinite-progress-indicator-web-component@ssh://git@codeberg.org/tkegan/indefinite-progress-indicator-web-component.git":
+  version "1.0.0"
+  resolved "ssh://git@codeberg.org/tkegan/indefinite-progress-indicator-web-component.git#8e8250242fd9532f367a683a9b4d5c22b6e5b981"
+
 mustache@^4.2.0:
   version "4.2.0"
   resolved "https://registry.yarnpkg.com/mustache/-/mustache-4.2.0.tgz#e5892324d60a12ec9c2a73359edca52972bf6f64"

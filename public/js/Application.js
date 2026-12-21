@@ -1568,6 +1568,11 @@ class Application {
 	 *     filtered
 	 */
 	search_log(search_form) {
+		// show indefinite progress indicator
+		search_form.appendChild(
+			document.createElement("indefinite-progress-indicator")
+		);
+
 		// look at search params to insure we have a search
 		let search = {};
 		let searchParams = this.#get_form_data(search_form);

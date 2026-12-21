@@ -4,7 +4,8 @@
     "bar-chart-web-component": "^1.1.0",
     "file-saver": "^2.0.2",
     "hellojs": "^1.18.8",
+    "indefinite-progress-indicator-web-component": "ssh://git@codeberg.org/tkegan/indefinite-progress-indicator-web-component.git",
     "mustache": "^4.2.0"
   },
-  "type":"module"
+  "type": "module"
 }
